@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>FARM & MECHANIC 3D</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bc8e8;font-family:Arial;touch-action:none}canvas{display:block}#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;color:white;font-weight:bold;text-shadow:0 2px 3px #000;pointer-events:none}.tag{background:#17251ddd;padding:9px 12px;border-radius:10px;font-size:13px}#msg{position:fixed;bottom:115px;left:50%;transform:translateX(-50%);background:#17251ddd;color:white;padding:9px 12px;border-radius:10px;font-size:13px;white-space:nowrap}#controls{position:fixed;bottom:14px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:end;gap:8px}.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,48px);gap:5px}.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}button{border:1px solid #ffffff88;border-radius:11px;background:#1d3029e8;color:white;font-weight:bold;padding:10px;min-height:44px;touch-action:none}.actions{display:flex;flex-direction:column;gap:6px}.actions button{min-width:100px;font-size:12px}
-</style></head><body><div id="hud"><div class="tag">🚜 FARM & MECHANIC 3D<br><span id="mode">Пешком</span></div><div class="tag">💰 <span id="money">2500</span> ₽<br>🌾 <span id="crop">0</span> кг</div></div><div id="msg">Добро пожаловать на ферму!</div><div id="controls"><div class="pad"><button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div><div class="actions"><button id="cam">Камера</button><button id="enter">Сесть в МТЗ-80</button><button id="seed">Посеять</button><button id="harvest">Урожай</button></div></div>
+</style></head><body><div id="hud"><div class="tag">🚜 FARM & MECHANIC 3D<br><span id="mode">Пешком</span><br><span id="speed">Скорость: 0 км/ч</span></div><div class="tag">💰 <span id="money">2500</span> ₽<br>🌾 <span id="crop">0</span> кг</div></div><div id="msg">Добро пожаловать на ферму!</div><div id="controls"><div class="pad"><button id="up">▲</button><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div><div class="actions"><button id="cam">Камера</button><button id="enter">Сесть в МТЗ-80</button><button id="seed">Посеять</button><button id="harvest">Урожай</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script>
 (()=>{const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc8e8);scene.fog=new THREE.Fog(0x9bc8e8,55,130);const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,200);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x59613a,2));const sun=new THREE.DirectionalLight(0xffedc7,2);sun.position.set(-20,35,20);sun.castShadow=true;scene.add(sun);
@@ -12,10 +12,47 @@ let ground=new THREE.Mesh(new THREE.PlaneGeometry(160,160),grass);ground.rotatio
 let road=new THREE.Mesh(new THREE.PlaneGeometry(8,100),mat(0x555653));road.rotation.x=-Math.PI/2;road.position.set(0,0,-25);scene.add(road);
 cube(scene,-16,2,-17,10,4,8,mat(0x99392c));cube(scene,-16,4.2,-17,11,.3,9,mat(0x454545));cube(scene,-16,1,-12.9,3,2,.15,black);
 const plots=[];for(let i=0;i<3;i++){let g=new THREE.Group();g.position.set(17,0,-22-i*10);scene.add(g);cube(g,0,.03,0,15,.12,8,soil);for(let r=0;r<7;r++)cube(g,-6+r*2,.12,0,.12,.08,7.5,mat(0x4c321e));plots.push({g,state:0,plants:[],ready:0})}
-const tractor=new THREE.Group();scene.add(tractor);tractor.position.set(-5,0,3);cube(tractor,0,1,0,2,.65,3,red);cube(tractor,0,1.85,-.5,1.65,1.2,1.6,glass);cube(tractor,0,2.5,-.5,1.8,.14,1.8,red);cube(tractor,0,1.15,-1.7,1.5,.4,.7,red);
-for(const s of [-1,1]){for(const a of [{z:.8,r:.82,y:.82,x:s*1.08},{z:-1.35,r:.45,y:.45,x:s*.95}]){let w=new THREE.Mesh(new THREE.CylinderGeometry(a.r,a.r,.38,20),black);w.rotation.z=Math.PI/2;w.position.set(a.x,a.y,a.z);tractor.add(w);let h=new THREE.Mesh(new THREE.CylinderGeometry(a.r*.4,a.r*.4,.4,16),metal);h.rotation.z=Math.PI/2;h.position.copy(w.position);tractor.add(h)}}
+const tractor=new THREE.Group();scene.add(tractor);tractor.position.set(-5,0,3);
+const tireMat=mat(0x111314),rubber=mat(0x242728),rim=mat(0xc5c9c5),darkMetal=mat(0x41494a),lamp= new THREE.MeshStandardMaterial({color:0xfff0b0,emissive:0x665522});
+cube(tractor,0,.78,0,1.85,.38,3.55,darkMetal);
+cube(tractor,0,1.12,-1.22,1.72,.72,1.75,red);
+cube(tractor,0,1.2,-2.05,1.55,.5,.38,red);
+cube(tractor,0,1.48,-1.25,1.62,.12,1.65,mat(0xc63a2c));
+cube(tractor,0,1.08,.72,2.05,.35,1.25,red);
+cube(tractor,0,1.85,-.12,1.52,1.25,1.55,glass);
+cube(tractor,0,2.53,-.12,1.85,.18,1.9,red);
+for(const s of [-1,1]){
+ cube(tractor,s*.77,1.9,-.12,.12,1.25,.13,red);
+ cube(tractor,s*.77,1.9,.62,.12,1.25,.13,red);
+ cube(tractor,s*.77,1.9,-.88,.12,1.25,.13,red);
+ cube(tractor,s*.77,1.28,.82,.62,.13,1.65,red);
+ cube(tractor,s*.93,2.02,-.25,.42,.07,.07,black);
+ const mirror=cube(tractor,s*1.02,2.18,-.38,.08,.28,.08,darkMetal);
+ cube(tractor,s*1.04,2.32,-.38,.22,.18,.08,metal);
+}
+cube(tractor,0,1.35,-2.28,1.48,.13,.16,darkMetal);
+for(const s of [-1,1]){
+ const light=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.08,16),lamp);light.rotation.x=Math.PI/2;light.position.set(s*.57,1.65,-2.28);tractor.add(light);
+ cube(tractor,s*.48,1.44,-2.3,.28,.08,.08,black);
+}
+cube(tractor,0,1.5,-2.34,.9,.42,.12,darkMetal);
+for(let i=0;i<7;i++)cube(tractor,-.39+i*.13,1.5,-2.41,.035,.32,.035,black);
+const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.95,12),darkMetal);exhaust.position.set(.62,2.15,-1.48);tractor.add(exhaust);
+const exhaustTop=new THREE.Mesh(new THREE.CylinderGeometry(.09,.06,.12,12),black);exhaustTop.position.set(.62,2.65,-1.48);tractor.add(exhaustTop);
+const seat=cube(tractor,0,1.52,.38,.55,.18,.48,mat(0x292522));cube(tractor,0,1.82,.58,.55,.55,.16,mat(0x292522));
+const wheelSteer=new THREE.Mesh(new THREE.TorusGeometry(.23,.035,8,20),black);wheelSteer.position.set(0,1.72,-.48);wheelSteer.rotation.x=.45;tractor.add(wheelSteer);
+cube(tractor,0,.62,2.02,.5,.22,.45,darkMetal);
+for(const s of [-1,1]){
+ for(const a of [{z:.82,r:.82,y:.82,x:s*1.08},{z:-1.35,r:.47,y:.47,x:s*.95}]){
+  const w=new THREE.Mesh(new THREE.CylinderGeometry(a.r,a.r,.42,24),tireMat);w.rotation.z=Math.PI/2;w.position.set(a.x,a.y,a.z);tractor.add(w);
+  const h=new THREE.Mesh(new THREE.CylinderGeometry(a.r*.48,a.r*.48,.45,20),rim);h.rotation.z=Math.PI/2;h.position.copy(w.position);tractor.add(h);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(a.r*.2,a.r*.2,.47,16),darkMetal);cap.rotation.z=Math.PI/2;cap.position.copy(w.position);tractor.add(cap);
+  for(let n=0;n<16;n++){const ang=n*Math.PI/8;const tread=cube(tractor,a.x, a.y+Math.cos(ang)*a.r, a.z+Math.sin(ang)*a.r, .46,.13,.22, rubber);tread.rotation.x=ang;}
+ }
+}
+
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,1);cube(player,0,1,0,.5,.85,.3,mat(0x315c9b));let head=new THREE.Mesh(new THREE.SphereGeometry(.23,14,10),mat(0xd6a77e));head.position.y=1.6;player.add(head);
-let driving=false,money=2500,crop=0,mode=0,speed=0,turn=0,keys={},lastMsg=0;const msg=t=>{document.getElementById('msg').textContent=t};function hud(){document.getElementById('money').textContent=money;document.getElementById('crop').textContent=crop;document.getElementById('mode').textContent=driving?'МТЗ-80 • за рулём':'Пешком';document.getElementById('enter').textContent=driving?'Выйти из трактора':'Сесть в МТЗ-80'}
+let driving=false,money=2500,crop=0,mode=0,speed=0,turn=0,keys={},lastMsg=0;const msg=t=>{document.getElementById('msg').textContent=t};function hud(){document.getElementById('money').textContent=money;document.getElementById('crop').textContent=crop;document.getElementById('mode').textContent=driving?'МТЗ-80 • за рулём':'Пешком';document.getElementById('speed').textContent=driving?'Скорость: '+Math.round(Math.abs(speed)*3.6)+' км/ч':'Скорость: 0 км/ч';document.getElementById('enter').textContent=driving?'Выйти из трактора':'Сесть в МТЗ-80'}
 function nearPlot(){let who=driving?tractor:player,best=null,dist=999;for(const p of plots){let d=who.position.distanceTo(new THREE.Vector3(17,0,p.g.position.z));if(d<dist){dist=d;best=p}}return dist<14?best:null}
 for(const id of ['up','down','left','right']){let el=document.getElementById(id);el.onpointerdown=e=>{e.preventDefault();keys[id]=true};['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>keys[id]=false))}
 document.getElementById('cam').onclick=()=>{mode=(mode+1)%3;msg(['Камера: сзади','Камера: ближе','Камера: обзор'][mode])};
