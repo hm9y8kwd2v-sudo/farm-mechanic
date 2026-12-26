@@ -59,6 +59,45 @@ for(const s of [-1,1]){
  }
 }
 
+// MTZ-80 mechanical details: engine block, side panels, hoses, steps, hitch and wheel hubs
+const engineBlock=cube(tractor,0,1.05,-1.62,1.18,.62,.92,darkMetal);
+for(const s of [-1,1]){
+  cube(tractor,s*.91,1.12,-1.52,.12,.58,.72,red);
+  cube(tractor,s*.94,.82,-1.12,.18,.12,.62,darkMetal);
+  cube(tractor,s*.96,.58,-.72,.24,.12,.48,metal);
+  for(let n=0;n<5;n++) cube(tractor,s*.985,1.12,-1.78+n*.13,.035,.035,.075,black);
+  const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.72,8),darkMetal);
+  pipe.rotation.x=Math.PI/2;pipe.position.set(s*.99,1.37,-1.28);tractor.add(pipe);
+  for(let n=0;n<8;n++){
+    const a=n*Math.PI/4;
+    const bolt=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.035,8),metal);
+    bolt.rotation.z=Math.PI/2;
+    bolt.position.set(s*1.205,.82+Math.cos(a)*.24,.82+Math.sin(a)*.24);
+    tractor.add(bolt);
+  }
+  for(let n=0;n<6;n++){
+    const a=n*Math.PI/3;
+    const bolt=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.035,8),metal);
+    bolt.rotation.z=Math.PI/2;
+    bolt.position.set(s*1.075,.47+Math.cos(a)*.14,-1.35+Math.sin(a)*.14);
+    tractor.add(bolt);
+  }
+}
+for(const s of [-1,1]){
+  cube(tractor,s*.48,.62,2.18,.13,.16,.78,darkMetal);
+  cube(tractor,s*.48,.52,2.5,.12,.12,.42,metal);
+  const pin=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.18,12),metal);
+  pin.rotation.z=Math.PI/2;pin.position.set(s*.56,.54,2.62);tractor.add(pin);
+}
+cube(tractor,0,.43,2.68,.22,.12,.5,darkMetal);
+const drawPin=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.24,12),metal);
+drawPin.rotation.z=Math.PI/2;drawPin.position.set(0,.47,2.9);tractor.add(drawPin);
+cube(tractor,.73,1.95,-1.48,.16,.62,.18,metal);
+for(const s of [-1,1]){
+  const indicator=new THREE.Mesh(new THREE.BoxGeometry(.12,.1,.08),new THREE.MeshStandardMaterial({color:0xffa52b,emissive:0x553000}));
+  indicator.position.set(s*.91,1.55,-2.05);tractor.add(indicator);
+}
+
 // Farmer character: detailed low-poly body with articulated limbs
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,1);
 const skin=mat(0xd6a477),shirt=mat(0x315b8a),pants=mat(0x343d49),boots=mat(0x29231d),capMat=mat(0x263e2b),seam=mat(0xb9c2c6);
